@@ -1,0 +1,116 @@
+@page
+@model RegisterSaleModel
+@{
+    ViewData["Title"] = "Registrar Venta";
+}
+
+<h1>Registrar Venta</h1>
+
+<form method="post">
+    <div class="mb-3">
+        <label class="form-label">Cliente</label>
+        <select class="form-select" asp-for="SelectedClienteId" asp-items="Model.ClientSelectList">
+            <option value="">-- Seleccionar cliente --</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Agregar producto</label>
+        <div class="row g-2">
+            <div class="col-md-5">
+                <select class="form-select" id="productSelect">
+                    <option value="">-- Seleccionar producto --</option>
+                    @foreach (var p in Model.Products)
+                    {
+                        <option value="@p.Id" data-price="@p.Precio" data-stock="@p.Stock">@p.Nombre - @p.Precio.ToString("C") (Stock: @p.Stock)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input id="qtyInput" class="form-control" type="number" min="1" value="1" />
+            </div>
+            <div class="col-md-4">
+                <button id="addBtn" type="button" class="btn btn-primary">Agregar al carrito</button>
+            </div>
+        </div>
+    </div>
+
+    <h5>Carrito</h5>
+    <table class="table" id="cartTable">
+        <thead>
+            <tr><th>Producto</th><th>Cantidad</th><th>Precio u.</th><th>Total</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div class="mb-3">
+        <strong>Total: </strong> <span id="totalAmount">0.00</span>
+    </div>
+
+    <input type="hidden" name="CartJson" id="CartJson" />
+    <button type="submit" class="btn btn-success">Enviar venta</button>
+</form>
+
+@section Scripts {
+<script>
+    (function() {
+        // Renderizar JSON sin escape
+        const products = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Model.Products,
+            new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }
+        ));
+        const productMap = new Map(products.map(p => [p.id, p]));
+        const cart = [];
+
+        const productSelect = document.getElementById('productSelect');
+        const qtyInput = document.getElementById('qtyInput');
+        const addBtn = document.getElementById('addBtn');
+        const cartTableBody = document.querySelector('#cartTable tbody');
+        const totalAmount = document.getElementById('totalAmount');
+        const cartJson = document.getElementById('CartJson');
+
+        function renderCart() {
+            cartTableBody.innerHTML = '';
+            let total = 0;
+            cart.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${item.nombre}</td><td>${item.cantidad}</td><td>${item.precioUnitario.toFixed(2)}</td><td>${(item.cantidad * item.precioUnitario).toFixed(2)}</td>
+                    <td><button type="button" data-idx="${idx}" class="btn btn-sm btn-danger remove-btn">Quitar</button></td>`;
+                cartTableBody.appendChild(tr);
+                total += item.cantidad * item.precioUnitario;
+            });
+            totalAmount.textContent = total.toFixed(2);
+            cartJson.value = JSON.stringify(cart.map(i => ({
+                productoId: i.productoId,
+                cantidad: i.cantidad,
+                precioUnitario: i.precioUnitario
+            })));
+            document.querySelectorAll('.remove-btn').forEach(b => b.addEventListener('click', (ev) => {
+                const idx = parseInt(ev.target.dataset.idx);
+                cart.splice(idx, 1);
+                renderCart();
+            }));
+        }
+
+        addBtn.addEventListener('click', () => {
+            const pid = parseInt(productSelect.value);
+            const qty = parseInt(qtyInput.value) || 0;
+            if (!pid || qty <= 0) return alert('Selecciona producto y cantidad válida.');
+            const p = productMap.get(pid);
+            if (!p) return;
+            if (qty > p.stock) return alert('Cantidad mayor al stock disponible.');
+            const existing = cart.find(x => x.productoId === pid);
+            if (existing) {
+                if (existing.cantidad + qty > p.stock) return alert('Stock insuficiente al sumar cantidades.');
+                existing.cantidad += qty;
+            } else {
+                cart.push({ productoId: pid, nombre: p.nombre, cantidad: qty, precioUnitario: p.precio });
+            }
+            renderCart();
+        });
+
+        // inicializar
+        renderCart();
+    })();
+</script>
+}

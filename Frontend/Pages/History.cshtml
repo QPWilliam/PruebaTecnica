@@ -1,0 +1,57 @@
+@page
+@model Frontend.Pages.HistoryModel
+@{
+    ViewData["Title"] = "Historial de ventas";
+}
+
+<h1>Historial de ventas por cliente</h1>
+
+<form method="get" class="mb-3">
+    <div class="row g-2">
+        <div class="col-md-8">
+            <select name="SelectedClienteId" class="form-select">
+                <option value="">-- Seleccionar cliente --</option>
+                @foreach (var c in Model.Clients)
+                {
+                    if (Model.SelectedClienteId == c.Id)
+                    {
+                        <option value="@c.Id" selected>@c.Nombre (@c.Email)</option>
+                    }
+                    else
+                    {
+                        <option value="@c.Id">@c.Nombre (@c.Email)</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button class="btn btn-primary">Ver historial</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Sales?.Count > 0)
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr><th>VentaId</th><th>Fecha</th><th>Producto</th><th>Cantidad</th><th>Precio u.</th><th>Total línea</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var s in Model.Sales)
+        {
+            <tr>
+                <td>@s.VentaId</td>
+                <td>@s.Fecha</td>
+                <td>@s.ProductoNombre</td>
+                <td>@s.Cantidad</td>
+                <td>@s.PrecioUnitario.ToString("C")</td>
+                <td>@s.TotalLinea.ToString("C")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else if (Model.SelectedClienteId != 0)
+{
+    <div class="alert alert-info">No hay historial para el cliente seleccionado.</div>
+}

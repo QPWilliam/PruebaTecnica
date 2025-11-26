@@ -1,0 +1,33 @@
+@page
+@model ProductsModel
+
+<h1>Productos</h1>
+
+@if (Model.Products == null || Model.Products.Count == 0)
+{
+    <div class="alert alert-info">No hay productos disponibles.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Stock</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var p in Model.Products)
+        {
+            <tr>
+                <td>@p.Id</td>
+                <td>@p.Nombre</td>
+                <td>@p.Precio.ToString("C")</td>
+                <td>@p.Stock</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
