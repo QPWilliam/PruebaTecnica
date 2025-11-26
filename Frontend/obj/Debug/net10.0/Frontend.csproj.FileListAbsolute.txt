@@ -103,3 +103,4 @@ C:\Users\User\Documents\MisSoluciones\PruebaTecnica\Frontend\obj\Debug\net10.0\r
 C:\Users\User\Documents\MisSoluciones\PruebaTecnica\Frontend\obj\Debug\net10.0\Frontend.pdb
 C:\Users\User\Documents\MisSoluciones\PruebaTecnica\Frontend\obj\Debug\net10.0\Frontend.genruntimeconfig.cache
 C:\Users\User\Documents\MisSoluciones\PruebaTecnica\Frontend\obj\Debug\net10.0\ref\Frontend.dll
+C:\Users\User\Documents\MisSoluciones\PruebaTecnica\Frontend\obj\Debug\net10.0\Frontend.sourcelink.json

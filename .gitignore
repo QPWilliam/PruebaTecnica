@@ -1,0 +1,10 @@
+# Carpetas de Visual Studio/Rider
+.vs/
+
+# Archivos de depuración y temporales
+[Bb]in/
+[Oo]bj/
+
+# Archivos generados por Visual Studio
+*.user
+*.suo

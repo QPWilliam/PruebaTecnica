@@ -54,7 +54,6 @@
 @section Scripts {
 <script>
     (function() {
-        // Renderizar JSON sin escape
         const products = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
             Model.Products,
             new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }
@@ -109,7 +108,6 @@
             renderCart();
         });
 
-        // inicializar
         renderCart();
     })();
 </script>

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Data.SqlClient;
+using Backend.Models;
 
 namespace Backend.Controllers
 {
@@ -19,26 +20,12 @@ namespace Backend.Controllers
             _connectionString = configuration.GetConnectionString("DefaultConnection");
         }
 
-        public class DetalleDto
-        {
-            public int ProductoId { get; set; }
-            public int Cantidad { get; set; }
-            public decimal PrecioUnitario { get; set; }
-        }
-
-        public class VentaCreateDto
-        {
-            public int ClienteId { get; set; }
-            public List<DetalleDto> Detalles { get; set; }
-        }
-
         [HttpPost]
         public async Task<IActionResult> RegistrarVenta([FromBody] VentaCreateDto dto)
         {
             if (dto == null || dto.Detalles == null || dto.Detalles.Count == 0)
                 return BadRequest("La venta debe contener al menos un detalle.");
 
-            // Preparar TVP como DataTable
             var detallesTable = new DataTable();
             detallesTable.Columns.Add("ProductoId", typeof(int));
             detallesTable.Columns.Add("Cantidad", typeof(int));
@@ -66,7 +53,6 @@ namespace Backend.Controllers
                 };
                 cmd.Parameters.Add(tvpParam);
 
-                // Ejecutar y leer VentaId retornado
                 var reader = await cmd.ExecuteReaderAsync();
                 if (await reader.ReadAsync())
                 {
@@ -80,7 +66,6 @@ namespace Backend.Controllers
             }
             catch (SqlException ex)
             {
-                // Los RAISERROR del SP llegan como SqlException; se puede parsear el mensaje
                 return BadRequest(new { error = ex.Message });
             }
         }
