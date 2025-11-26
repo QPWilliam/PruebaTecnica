@@ -1,5 +1,6 @@
 ﻿namespace Frontend.Models
 {
+    // DTO para representar el detalle de una venta
     public class DetalleDto
     {
         public int ProductoId { get; set; }

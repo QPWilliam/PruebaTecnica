@@ -9,6 +9,7 @@ using Backend.Models;
 
 namespace Backend.Controllers
 {
+    // Controlador para gestionar las ventas
     [ApiController]
     [Route("api/[controller]")]
     public class VentasController : ControllerBase
@@ -21,6 +22,7 @@ namespace Backend.Controllers
         }
 
         [HttpPost]
+        // Endpoint para registrar una nueva venta
         public async Task<IActionResult> RegistrarVenta([FromBody] VentaCreateDto dto)
         {
             if (dto == null || dto.Detalles == null || dto.Detalles.Count == 0)
@@ -71,6 +73,7 @@ namespace Backend.Controllers
         }
 
         [HttpGet]
+        // Endpoint para obtener el historial de ventas
         public async Task<IActionResult> GetSales()
         {
             var resultados = new List<object>();
@@ -105,6 +108,7 @@ namespace Backend.Controllers
         }
 
         [HttpGet("productos")]
+        // Endpoint para obtener la lista de productos
         public async Task<IActionResult> GetProducts()
         {
             var productos = new List<object>();
@@ -139,6 +143,7 @@ namespace Backend.Controllers
         }
 
         [HttpGet("clientes")]
+        // Endpoint para obtener la lista de clientes
         public async Task<IActionResult> GetClients()
         {
             var clientes = new List<object>();
@@ -172,6 +177,7 @@ namespace Backend.Controllers
         }
 
         [HttpGet("cliente/{clienteId}")]
+        // Endpoint para obtener el historial de ventas por cliente
         public async Task<IActionResult> ObtenerHistorialPorCliente(int clienteId)
         {
             var resultados = new List<object>();

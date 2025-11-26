@@ -2,6 +2,7 @@
 
 namespace Frontend.Models
 {
+    // DTO para representar una línea de venta
     public class SaleLineDto
     {
         public int VentaId { get; set; }

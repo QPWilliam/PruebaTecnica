@@ -9,6 +9,7 @@
 <form method="post">
     <div class="mb-3">
         <label class="form-label">Cliente</label>
+        <!-- Muestra un desplegable donde se enlistan los clientes -->
         <select class="form-select" asp-for="SelectedClienteId" asp-items="Model.ClientSelectList">
             <option value="">-- Seleccionar cliente --</option>
         </select>
@@ -20,6 +21,7 @@
             <div class="col-md-5">
                 <select class="form-select" id="productSelect">
                     <option value="">-- Seleccionar producto --</option>
+                    <!-- Muestra un desplegable donde se enlistan los productos -->
                     @foreach (var p in Model.Products)
                     {
                         <option value="@p.Id" data-price="@p.Precio" data-stock="@p.Stock">@p.Nombre - @p.Precio.ToString("C") (Stock: @p.Stock)</option>
@@ -54,6 +56,7 @@
 @section Scripts {
 <script>
     (function() {
+        // Serializa la lista de productos desde el modelo a un objeto JavaScript
         const products = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
             Model.Products,
             new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }
@@ -68,10 +71,12 @@
         const totalAmount = document.getElementById('totalAmount');
         const cartJson = document.getElementById('CartJson');
 
+        // Función para renderizar el carrito en la tabla
         function renderCart() {
             cartTableBody.innerHTML = '';
             let total = 0;
             cart.forEach((item, idx) => {
+                // Crear una fila para cada item en el carrito
                 const tr = document.createElement('tr');
                 tr.innerHTML = `<td>${item.nombre}</td><td>${item.cantidad}</td><td>${item.precioUnitario.toFixed(2)}</td><td>${(item.cantidad * item.precioUnitario).toFixed(2)}</td>
                     <td><button type="button" data-idx="${idx}" class="btn btn-sm btn-danger remove-btn">Quitar</button></td>`;
@@ -91,6 +96,7 @@
             }));
         }
 
+        // Evento para agregar productos al carrito
         addBtn.addEventListener('click', () => {
             const pid = parseInt(productSelect.value);
             const qty = parseInt(qtyInput.value) || 0;
@@ -107,7 +113,7 @@
             }
             renderCart();
         });
-
+        // Inicia render
         renderCart();
     })();
 </script>

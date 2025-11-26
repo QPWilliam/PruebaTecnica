@@ -17,9 +17,11 @@ public class ProductsModel : PageModel
 
     public List<ProductDto> Products { get; set; } = new();
 
+    // Cargar la lista de productos al cargar la página
     public async Task OnGetAsync()
     {
         var client = _httpFactory.CreateClient("api");
+        // Realizar una solicitud GET a la API para obtener los productos
         var resp = await client.GetAsync("/api/ventas/productos");
         if (resp.IsSuccessStatusCode)
         {

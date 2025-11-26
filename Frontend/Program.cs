@@ -10,7 +10,9 @@ builder.Configuration.AddJsonFile("appsettings.json", optional: true, reloadOnCh
 // Services
 builder.Services.AddRazorPages();
 builder.Services.AddHttpClient("api", client =>
+// Configuración del cliente HTTP para la API
 {
+    // Obtener la URL base de la API desde la configuración
     var baseUrl = builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5064";
     client.BaseAddress = new Uri(baseUrl);
 });

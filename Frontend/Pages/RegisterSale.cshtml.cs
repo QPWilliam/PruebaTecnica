@@ -21,7 +21,7 @@ public class RegisterSaleModel : PageModel
     public List<ClientDto> Clients { get; set; } = new();
     public List<ProductDto> Products { get; set; } = new();
 
-    // Nueva propiedad para asp-items
+    // SelectList para el dropdown de clientes
     public IEnumerable<SelectListItem> ClientSelectList { get; set; } = Enumerable.Empty<SelectListItem>();
 
     [BindProperty]
@@ -30,10 +30,12 @@ public class RegisterSaleModel : PageModel
     [BindProperty]
     public string CartJson { get; set; } = "";
 
+    // Cargar clientes y productos al cargar la página
     public async Task OnGetAsync()
     {
         var client = _httpFactory.CreateClient("api");
 
+        // Obtener la lista de clientes
         var respClients = await client.GetAsync("/api/ventas/clientes");
         if (respClients.IsSuccessStatusCode)
         {
@@ -43,11 +45,13 @@ public class RegisterSaleModel : PageModel
                 .ToList();
         }
 
+        // Obtener la lista de productos
         var respProducts = await client.GetAsync("/api/ventas/productos");
         if (respProducts.IsSuccessStatusCode)
             Products = await respProducts.Content.ReadFromJsonAsync<List<ProductDto>>() ?? new();
     }
 
+    // Manejar el envío del formulario para registrar la venta
     public async Task<IActionResult> OnPostAsync()
     {
         if (SelectedClienteId == 0)
@@ -59,6 +63,7 @@ public class RegisterSaleModel : PageModel
 
         string jsonString = string.IsNullOrEmpty(this.CartJson) ? "[]" : this.CartJson;
 
+        // Deserializar el carrito desde JSON
         var cart = JsonSerializer.Deserialize<List<DetalleDto>>(
             jsonString,
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
@@ -77,16 +82,17 @@ public class RegisterSaleModel : PageModel
             Detalles = cart
         };
 
+        // Enviar la solicitud POST para registrar la venta
         var client = _httpFactory.CreateClient("api");
         var resp = await client.PostAsJsonAsync("/api/ventas", payload);
 
         if (resp.IsSuccessStatusCode)
         {
-            // redirigir a historial del cliente
+            // Redirigir a historial del cliente
             return RedirectToPage("/History", new { clienteId = SelectedClienteId });
         }
 
-        // mostrar error
+        // Mostrar error
         ModelState.AddModelError("", $"Error al registrar: {(int)resp.StatusCode} {resp.ReasonPhrase}");
         await OnGetAsync();
         return Page();

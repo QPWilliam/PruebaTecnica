@@ -2,6 +2,7 @@
 
 namespace Frontend.Models
 {
+    // DTO para crear una venta con detalles
     public class VentaCreateDto
     {
         public int ClienteId { get; set; }

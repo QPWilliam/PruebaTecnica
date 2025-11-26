@@ -1,5 +1,6 @@
 ﻿namespace Frontend.Models
 {
+    // DTO para representar un cliente
     public class ClientDto
     {
         public int Id { get; set; }
